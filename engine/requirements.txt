@@ -1,0 +1,8 @@
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13
+statsmodels>=0.14
+pyreadstat>=1.2
+openpyxl>=3.1
+matplotlib>=3.8
+pip>=24          # paket yöneticisi (kullanıcı kendi paketlerini kurar)

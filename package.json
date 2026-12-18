@@ -1,0 +1,17 @@
+{
+  "name": "statstudio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SPSS benzeri istatistik uygulaması — Rust (Tauri) kabuk + Python motoru",
+  "scripts": {
+    "web": "python engine/dev_server.py",
+    "icons": "tauri icon assets/app-icon.png",
+    "build:engine": "python scripts/build_engine.py",
+    "dev": "tauri dev",
+    "build": "tauri build --config src-tauri/tauri.bundle.json",
+    "test": "python -m pytest -q engine/tests"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

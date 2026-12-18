@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StatStudio</title>
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="tb-brand" data-tauri-drag-region><span class="logo">σ</span><span data-tauri-drag-region>StatStudio</span></div>
+    <div class="qat" aria-label="Hızlı erişim">
+      <button class="icon-btn" data-cmd="open" title="Aç (Ctrl+O)">📂</button>
+      <button class="icon-btn" data-cmd="save-sav" title="Kaydet (Ctrl+S)">💾</button>
+      <button class="icon-btn" data-cmd="tab:python" title="Python konsolu">🐍</button>
+    </div>
+    <div class="tb-spacer" data-tauri-drag-region></div>
+    <div class="tb-center"><span id="engDot" class="dot"></span><b id="fileName">Veri yok</b><span id="stCases"></span></div>
+    <div class="tb-right">
+      <button class="icon-btn" data-cmd="toggle-sidebar" title="Kenar çubuğunu gizle/göster (Ctrl+\)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
+      <button class="icon-btn" data-cmd="toggle-theme" title="Açık / koyu tema">
+        <svg id="themeIco" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/></svg></button>
+      <div class="win-controls" id="winControls" hidden>
+        <button data-win="minimize" title="Simge durumuna küçült"><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+        <button data-win="toggleMaximize" title="Ekranı kapla"><svg viewBox="0 0 10 10" fill="none"><rect x=".5" y=".5" width="9" height="9" stroke="currentColor"/></svg></button>
+        <button data-win="close" class="close" title="Kapat"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ribbon" id="ribbon">
+    <div class="rb-tabs" id="rbTabs" role="tablist"></div>
+    <div class="rb-panel" id="rbPanel" role="toolbar"></div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sb-section">
+        <div class="sb-title">Çalışma alanı</div>
+        <button class="sb-item tab active" data-tab="data"><span class="ico">▦</span>Veri<span class="meta" id="sbCases"></span></button>
+        <button class="sb-item tab" data-tab="form"><span class="ico">🧾</span>Form ile giriş</button>
+        <button class="sb-item tab" data-tab="vars"><span class="ico">≡</span>Değişkenler<span class="meta" id="sbVars"></span></button>
+        <button class="sb-item tab" data-tab="output"><span class="ico">❐</span>Çıktı<span class="meta"><span id="outCount" class="badge">0</span></span></button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-title">Kod</div>
+        <button class="sb-item tab" data-tab="python"><span class="ico">🐍</span>Python konsolu</button>
+        <button class="sb-item tab" data-tab="packages"><span class="ico">📦</span>Paket yöneticisi</button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-title">Son analizler</div>
+        <div id="sbRecent" class="sb-recent"><span class="hint" style="padding:0 8px">Henüz analiz yok</span></div>
+      </div>
+      <div class="sb-foot">
+        <div class="seg" id="themeSeg" role="radiogroup" aria-label="Tema">
+          <button data-theme-set="light">☀︎ Açık</button>
+          <button data-theme-set="dark">☾ Koyu</button>
+          <button data-theme-set="system">Sistem</button>
+        </div>
+        <span id="stEngine">Motor bağlanıyor…</span>
+      </div>
+    </aside>
+
+    <main>
+      <section id="view-data" class="view active">
+        <div class="page-head" id="dataHead" hidden>
+          <span class="page-icon">📊</span>
+          <div>
+            <h1 id="dataTitle">Veri</h1>
+            <div class="page-sub"><span id="dataSub"></span><span id="stFilter"></span></div>
+          </div>
+        </div>
+        <div id="welcome" class="welcome">
+          <div class="hero">σ</div>
+          <h1>StatStudio</h1>
+          <p>SPSS'in analizleri, sade bir çalışma alanında. Verinizi açın, menülerden analizi seçin; sonuçlar APA biçiminde tablolar, yorumlar ve makalede nasıl raporlayacağınıza dair önerilerle gelsin.</p>
+          <div class="cards">
+            <button class="card" data-cmd="open"><span class="em">📂</span><b>Dosya aç</b><span>SPSS (.sav), Excel (.xlsx), CSV, Stata (.dta). Pencereye sürükleyip bırakabilirsiniz.</span></button>
+            <button class="card" data-cmd="sample"><span class="em">🎓</span><b>Örnek veriyle dene</b><span>240 öğrencilik hazır anket verisi.</span></button>
+            <button class="card" data-cmd="blank"><span class="em">✏️</span><b>Boş tablo</b><span>Verileri elle girin ya da Excel'den yapıştırın.</span></button>
+            <button class="card" data-cmd="power"><span class="em">⚡</span><b>Güç analizi</b><span>Çalışmanız için gereken örneklem büyüklüğü (G*Power).</span></button>
+          </div>
+          <div id="welcomeRecent" class="welcome-recent"></div>
+          <div class="tips"><span>⌘/Ctrl + O dosya aç</span><span>⌘/Ctrl + S kaydet</span><span>⌘/Ctrl + \ kenar çubuğu</span></div>
+        </div>
+        <div id="grid" class="grid grid-wrap" tabindex="0" hidden>
+          <div class="grid-head"></div>
+          <div class="grid-body"><div class="grid-spacer"></div><div class="grid-rows"></div></div>
+          <input id="cellEditor" class="cell-editor" autocomplete="off" spellcheck="false" hidden>
+        </div>
+      </section>
+
+      <section id="view-form" class="view">
+        <div class="page-head form-head">
+          <span class="page-icon">🧾</span>
+          <div>
+            <h1>Form ile veri girişi</h1>
+            <div class="page-sub">Her vaka (katılımcı) ayrı bir form. <kbd>Enter</kbd> sonraki alan · son alanda sonraki vaka · <kbd>⌘/Ctrl+Enter</kbd> sonraki vaka · <kbd>PgUp</kbd>/<kbd>PgDn</kbd> vakalar arasında</div>
+          </div>
+        </div>
+        <div class="form-bar">
+          <div class="form-nav">
+            <button class="nav-btn" id="formFirst" title="İlk vaka">⏮</button>
+            <button class="nav-btn" id="formPrev" title="Önceki vaka (PgUp)">◀</button>
+            <span class="form-case">Vaka <input id="formCase" inputmode="numeric" autocomplete="off"> <span id="formTotal">/ 0</span></span>
+            <button class="nav-btn" id="formNext" title="Sonraki vaka (PgDn)">▶</button>
+            <button class="nav-btn" id="formLast" title="Son vaka">⏭</button>
+          </div>
+          <button class="btn primary" id="formNew" title="Sona yeni vaka ekle (⌘/Ctrl+Shift+N)">＋ Yeni vaka</button>
+          <button class="act" id="formDel" title="Bu vakayı sil">🗑 Vakayı sil</button>
+          <button class="act" id="formGrid" title="Bu vakayı veri tablosunda göster">▦ Tabloda göster</button>
+          <span class="grow"></span>
+          <div class="form-meta">
+            <span class="tag warn" id="formOff" hidden title="Bu vaka etkin filtrenin dışında; analizlere girmez">⏚ Filtre dışı</span>
+            <span class="form-prog"><span class="form-track"><span id="formBar"></span></span><span id="formProg"></span></span>
+          </div>
+          <input id="formSearch" placeholder="Alan ara…" autocomplete="off">
+        </div>
+        <div class="form-scroll"><div id="formBody"></div></div>
+      </section>
+
+      <section id="view-vars" class="view">
+        <div class="page-head">
+          <span class="page-icon">🧬</span>
+          <div>
+            <h1>Değişkenler</h1>
+            <div class="page-sub">Hücreye tıklayıp düzenleyin. Sırayı değiştirmek için satırı soldaki ⋮⋮ tutamacından sürükleyin.</div>
+          </div>
+          <div class="page-actions">
+            <button class="act" data-cmd="var-up" title="Seçili değişkeni bir yukarı taşı">↑</button>
+            <button class="act" data-cmd="var-down" title="Seçili değişkeni bir aşağı taşı">↓</button>
+            <button class="act" data-cmd="var-sort-az" title="Tüm değişkenleri ada göre sırala">A→Z</button>
+            <span class="act-sep"></span>
+            <button class="act" data-cmd="add-var">＋ Değişken ekle</button>
+            <button class="act" data-cmd="del-var-selected">🗑 Seçileni sil</button>
+          </div>
+        </div>
+        <div class="table-scroll"><table id="varTable" class="var-table"></table></div>
+      </section>
+
+      <section id="view-output" class="view">
+        <div class="page-head">
+          <span class="page-icon">📄</span>
+          <div>
+            <h1>Çıktı</h1>
+            <div class="page-sub">Tabloları APA biçiminde Word'e kopyalayabilir, tüm çıktıyı HTML ya da PDF olarak kaydedebilirsiniz.</div>
+          </div>
+          <div class="page-actions">
+            <button class="act" data-cmd="export-html" title="HTML olarak kaydet (Word ile açılabilir)">⬇ HTML</button>
+            <button class="act" data-cmd="print" title="Yazdır / PDF">🖨 Yazdır</button>
+            <button class="act" data-cmd="clear-output" title="Çıktıyı temizle">🗑 Temizle</button>
+          </div>
+        </div>
+        <div class="out-wrap">
+          <aside class="out-nav"><ul id="outNav"></ul></aside>
+          <div id="output" class="output">
+            <div class="empty-out"><span class="em">📄</span>Henüz çıktı yok.<br>Soldan bir analiz seçin ya da <b>Analiz</b> menüsünü kullanın.</div>
+          </div>
+        </div>
+      </section>
+      <section id="view-packages" class="view">
+        <div class="page-head">
+          <span class="page-icon">📦</span>
+          <div>
+            <h1>Python Paketleri</h1>
+            <div class="page-sub">Analizlerde ve Python konsolunda kullanılan paketleri kurun, sürümlerini değiştirin. Değişiklikler motor yeniden başlatılınca geçerli olur; açık veriniz korunur.</div>
+          </div>
+          <div class="page-actions">
+            <button class="act" id="pkgRestart" title="Python motorunu yeniden başlat (veri korunur)">↻ Motoru yeniden başlat</button>
+            <button class="act" id="pkgReset" title="Kurduğunuz tüm paketleri kaldır, uygulamayla gelen sürümlere dön">⟲ Varsayılana dön</button>
+          </div>
+        </div>
+        <div class="pkg-wrap">
+          <div id="pkgBanner"></div>
+          <div class="pkg-card">
+            <div class="pkg-form">
+              <label class="pkg-f grow"><span>Paket adı (PyPI)</span><input id="pkgName" placeholder="ör. pingouin, scikit-learn, pandas" autocomplete="off" spellcheck="false" list="pkgSuggest"></label>
+              <datalist id="pkgSuggest"></datalist>
+              <label class="pkg-f"><span>Sürüm</span><select id="pkgVer"><option value="">En yeni</option></select></label>
+              <button class="btn" id="pkgFetch" title="PyPI'daki sürümleri listele">Sürümleri getir</button>
+              <button class="btn primary" id="pkgInstall">Kur</button>
+            </div>
+            <div class="pkg-form2">
+              <label class="pkg-check"><input type="checkbox" id="pkgDeps" checked> Gerekli bağımlılıkları da kur</label>
+              <span class="hint">· İnternet bağlantısı gerekir. Derleme gerektirmeyen (wheel) sürümler kurulur.</span>
+              <span class="grow"></span>
+              <button class="act" id="pkgWhl" title="İnternet yoksa: indirilmiş .whl dosyasından kur">📁 .whl dosyasından kur</button>
+              <input type="file" id="pkgWhlFile" accept=".whl" hidden>
+            </div>
+          </div>
+          <div class="pkg-toolbar">
+            <input id="pkgFilter" placeholder="Paketlerde ara…" autocomplete="off">
+            <label class="pkg-check"><input type="checkbox" id="pkgOnlyUser"> Yalnızca kurduklarım</label>
+            <span class="grow"></span>
+            <span class="hint" id="pkgCount"></span>
+          </div>
+          <div class="table-scroll pkg-scroll"><table class="var-table pkg-table" id="pkgTable"></table></div>
+          <details class="pkg-log" id="pkgLogBox"><summary>Son işlem çıktısı (pip)</summary><pre id="pkgLog">Henüz işlem yapılmadı.</pre></details>
+          <div class="pkg-foot hint" id="pkgFoot"></div>
+        </div>
+      </section>
+
+      <section id="view-python" class="view">
+        <div class="ide" id="ide">
+          <div class="ide-col left">
+          <div class="pane p-editor">
+            <div class="pane-head">
+              <div class="pane-tabs"><span class="ptab on">📄 <span id="scriptName">analiz.py</span></span></div>
+              <div class="pane-tools">
+                <button class="pt" id="pyRunLine" title="Seçimi ya da bulunduğunuz satırı çalıştır (Ctrl+Enter)">▶ Çalıştır</button>
+                <button class="pt" id="pyRunAll" title="Betiğin tamamını çalıştır (Ctrl+Shift+Enter)">⏩ Tümü</button>
+                <span class="pt-sep"></span>
+                <button class="pt" id="pySnippets" title="Hazır kod örnekleri">📚 Örnekler ▾</button>
+                <button class="pt" id="pyOpen" title=".py dosyası aç">Aç</button>
+                <button class="pt" id="pySave" title="Betiği .py olarak kaydet">Kaydet</button>
+              </div>
+            </div>
+            <div class="code-wrap">
+              <div class="gutter" id="pyGutter"></div>
+              <div class="code-area">
+                <pre class="code-hl" id="pyHl" aria-hidden="true"></pre>
+                <textarea id="pyEditor" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="split-row" title="Sürükleyerek boyutlandırın"></div>
+          <div class="pane p-console">
+            <div class="pane-head">
+              <div class="pane-tabs"><span class="ptab on">Konsol</span><span class="ptab-meta" id="pyInfo"></span></div>
+              <div class="pane-tools">
+                <button class="pt" id="pyClear" title="Konsolu temizle (Ctrl+L)">🧹 Temizle</button>
+                <button class="pt" id="pyReset" title="Tüm değişkenleri sil, ortamı sıfırla">↺ Ortamı sıfırla</button>
+              </div>
+            </div>
+            <div class="console" id="pyConsole"></div>
+            <div class="console-in"><span class="prompt">&gt;&gt;&gt;</span><textarea id="pyInput" rows="1" spellcheck="false" autocomplete="off" placeholder="Python komutu yazın, Enter ile çalıştırın (Shift+Enter: yeni satır, ↑↓: geçmiş)"></textarea></div>
+          </div>
+          </div>
+          <div class="split-col" title="Sürükleyerek boyutlandırın"></div>
+          <div class="ide-col right">
+          <div class="pane p-env">
+            <div class="pane-head">
+              <div class="pane-tabs" data-group="tr">
+                <button class="ptab on" data-ptab="env">Ortam</button>
+                <button class="ptab" data-ptab="hist">Geçmiş</button>
+                <button class="ptab" data-ptab="pkgs">Paketler</button>
+              </div>
+              <div class="pane-tools"><button class="pt" id="pyCommit" title="Konsoldaki df'yi uygulamanın veri seti yap">⬆ df → Veri seti</button></div>
+            </div>
+            <div class="pane-body" data-pbody="env"><table class="env-table" id="pyEnv"></table></div>
+            <div class="pane-body" data-pbody="hist" hidden><ul class="hist-list" id="pyHist"></ul></div>
+            <div class="pane-body" data-pbody="pkgs" hidden><table class="env-table" id="pyPkgs"></table></div>
+          </div>
+          <div class="split-row" title="Sürükleyerek boyutlandırın"></div>
+          <div class="pane p-plots">
+            <div class="pane-head">
+              <div class="pane-tabs" data-group="br">
+                <button class="ptab on" data-ptab="plots">Grafikler</button>
+                <button class="ptab" data-ptab="help">Yardım</button>
+              </div>
+              <div class="pane-tools">
+                <button class="pt" id="plotPrev" title="Önceki grafik">◀</button><span class="ptab-meta" id="plotNo">0/0</span><button class="pt" id="plotNext" title="Sonraki grafik">▶</button>
+                <button class="pt" id="plotToOut" title="Grafiği Çıktı sayfasına ekle">➜ Çıktıya</button>
+                <button class="pt" id="plotSave" title="PNG olarak kaydet">⬇ PNG</button>
+              </div>
+            </div>
+            <div class="pane-body plot-body" data-pbody="plots"><div class="plot-empty" id="plotView">Grafik çizdiğinizde burada görünür.<br><code>plt.hist(df.sinav1); </code></div></div>
+            <div class="pane-body help-body" data-pbody="help" hidden id="pyHelp"></div>
+          </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="menuLayer"></div>
+  <div id="modalRoot"></div>
+  <div id="busy" class="busy" hidden><div class="spinner"></div><span>Hesaplanıyor…</span></div>
+  <div id="toast" class="toast" hidden></div>
+  <input type="file" id="pyFile" hidden accept=".py,.txt">
+  <input type="file" id="fileInput" hidden accept=".sav,.zsav,.por,.csv,.tsv,.txt,.dat,.xlsx,.xls,.xlsm,.dta,.json">
+
+  <script src="dialogs.js"></script>
+  <script src="app.js"></script>
+  <script src="ide.js"></script>
+  <script src="packages.js"></script>
+  <script src="form.js"></script>
+</body>
+</html>

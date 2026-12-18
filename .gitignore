@@ -1,0 +1,16 @@
+# Python
+.venv/
+.venv-*/
+__pycache__/
+.pytest_cache/
+*.pyc
+# Derleme çıktıları
+build/
+dist-pwa/
+paketler/
+*.zip
+node_modules/
+src-tauri/target/
+src-tauri/engine-dist/
+src-tauri/gen/
+.DS_Store

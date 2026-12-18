@@ -1,0 +1,21 @@
+/* StatStudio — tarayıcı / iPad sürümüne özel */
+#pwaSplash { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: var(--bg); }
+#pwaSplash .ps-card { width: min(440px, 88vw); text-align: center; color: var(--ink-strong); }
+#pwaSplash .ps-logo { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 16px; background: var(--accent); color: #fff;
+  font: 600 38px/64px Georgia, serif; }
+#pwaSplash .ps-title { font-size: 22px; font-weight: 650; margin-bottom: 18px; }
+#pwaSplash .ps-msg { font-size: 14px; color: var(--muted); min-height: 20px; margin-bottom: 10px; }
+#pwaSplash .ps-track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+#pwaSplash .ps-bar { height: 100%; width: 3%; background: var(--accent); border-radius: 3px; transition: width .4s ease; }
+#pwaSplash .ps-note { margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+#pwaSplash .ps-err { margin-top: 18px; font-size: 13px; color: #c0392b; display: grid; gap: 12px; justify-items: center; }
+#pwaSplash .ps-err[hidden] { display: none; }
+
+/* Ana ekrandan açılınca (tam ekran): durum çubuğu ve ev çubuğu boşlukları */
+.pwa-standalone body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
+/* Dokunmatikte biraz daha büyük hedefler */
+@media (pointer: coarse) {
+  .rz { width: 16px; }
+  td.grip { padding-inline: 10px; }
+  .icon-btn { min-width: 36px; min-height: 36px; }
+}
