@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import sys
 import shutil
 import zipfile
 
@@ -63,6 +64,14 @@ def engine_zip() -> bytes:
                 with open(os.path.join(ENGINE, name), "rb") as fh:
                     z.writestr(info, fh.read())
     return buf.getvalue()
+
+
+# Windows konsolu (cp1252) Türkçe karakterleri yazamaz
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 
 def main() -> None:

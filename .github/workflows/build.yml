@@ -16,6 +16,10 @@ on:
 permissions:
   contents: write   # etiketle çalışınca paketleri GitHub Release'e eklemek için
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   plan:
     runs-on: ubuntu-latest

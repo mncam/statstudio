@@ -40,6 +40,14 @@ def target_triple() -> str:
     return f"{arch}-unknown-linux-gnu"
 
 
+# Windows konsolu (cp1252) Türkçe karakterleri yazamaz
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
+
 def main() -> None:
     triple = target_triple()
     work = os.path.join(ROOT, "build", "pyinstaller")
