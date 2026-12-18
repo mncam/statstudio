@@ -57,8 +57,8 @@ jobs:
 
       - name: Python bağımlılıkları
         run: |
-          python -m pip install --upgrade pip
-          pip install -r engine/requirements.txt -c engine/constraints.txt pyinstaller pytest
+          # "python -m pip": Windows'ta pip.exe kendini (constraints'teki sürüme) değiştiremez
+          python -m pip install -r engine/requirements.txt -c engine/constraints.txt pyinstaller pytest
 
       - name: Motor testleri
         run: python -m pytest -q engine/tests
